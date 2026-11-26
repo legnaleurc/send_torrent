@@ -6,9 +6,10 @@ export interface ClientOptions {
   enabled: boolean;
   /** The URL of the client server */
   url: string;
-  /** The username for the client server */
+}
+
+export interface ClientOptionsV3 extends ClientOptions {
   username: string;
-  /** The password for the client server */
   password: string;
 }
 
@@ -29,12 +30,22 @@ export interface OptionsV2 {
   "upload-file": boolean;
 }
 
+export interface OptionsV3 {
+  version: 3;
+  clients: {
+    transmission: ClientOptionsV3;
+    qbittorrent: ClientOptionsV3;
+  };
+  "add-paused": boolean;
+  "upload-file": boolean;
+}
+
 /**
  * Options configuration for the torrent client
  */
-export interface OptionsV3 {
+export interface OptionsV4 {
   /** The version of the options */
-  version: 3;
+  version: 4;
   /** Configuration for different torrent clients */
   clients: {
     transmission: ClientOptions;

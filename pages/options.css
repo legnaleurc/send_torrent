@@ -46,9 +46,7 @@ main {
 }
 
 .client-section input[type="text"],
-.client-section input[type="password"],
-.global-section input[type="text"],
-.global-section input[type="password"] {
+.global-section input[type="text"] {
   padding: 0.5rem;
   border: 1px solid #ccc;
   border-radius: 4px;

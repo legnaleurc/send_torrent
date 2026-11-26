@@ -1,26 +1,23 @@
 /** @typedef {import("./storage").OptionsV1} OptionsV1 */
 /** @typedef {import("./storage").OptionsV2} OptionsV2 */
 /** @typedef {import("./storage").OptionsV3} OptionsV3 */
+/** @typedef {import("./storage").OptionsV4} OptionsV4 */
 
 /**
  * Get the default options.
- * @returns {OptionsV3} Default options
+ * @returns {OptionsV4} Default options
  */
 function getDefaultValue() {
   return {
-    version: 3,
+    version: 4,
     clients: {
       transmission: {
         enabled: false,
         url: "",
-        username: "",
-        password: "",
       },
       qbittorrent: {
         enabled: false,
         url: "",
-        username: "",
-        password: "",
       },
     },
     "add-paused": false,
@@ -55,21 +52,10 @@ export async function loadOptionsToForm(form) {
     if (enabledInput && enabledInput instanceof HTMLInputElement)
       enabledInput.checked = clientConfig.enabled;
 
-    // Set URL, username, password
+    // Set URL
     const urlInput = form.querySelector(`input[name="${clientName}-url"]`);
-    const usernameInput = form.querySelector(
-      `input[name="${clientName}-username"]`,
-    );
-    const passwordInput = form.querySelector(
-      `input[name="${clientName}-password"]`,
-    );
-
     if (urlInput && urlInput instanceof HTMLInputElement)
       urlInput.value = clientConfig.url;
-    if (usernameInput && usernameInput instanceof HTMLInputElement)
-      usernameInput.value = clientConfig.username;
-    if (passwordInput && passwordInput instanceof HTMLInputElement)
-      passwordInput.value = clientConfig.password;
   }
 }
 
@@ -95,21 +81,11 @@ export async function saveOptionsFromForm(form) {
       `input[name="${clientName}-enabled"]`,
     );
     const urlInput = form.querySelector(`input[name="${clientName}-url"]`);
-    const usernameInput = form.querySelector(
-      `input[name="${clientName}-username"]`,
-    );
-    const passwordInput = form.querySelector(
-      `input[name="${clientName}-password"]`,
-    );
 
     if (enabledInput && enabledInput instanceof HTMLInputElement)
       options.clients[clientName].enabled = enabledInput.checked;
     if (urlInput && urlInput instanceof HTMLInputElement)
       options.clients[clientName].url = urlInput.value;
-    if (usernameInput && usernameInput instanceof HTMLInputElement)
-      options.clients[clientName].username = usernameInput.value;
-    if (passwordInput && passwordInput instanceof HTMLInputElement)
-      options.clients[clientName].password = passwordInput.value;
   }
 
   await saveOptions(options);
@@ -117,14 +93,14 @@ export async function saveOptionsFromForm(form) {
 
 /**
  * Load options from storage.
- * @returns {Promise<OptionsV3>} Options object
+ * @returns {Promise<OptionsV4>} Options object
  */
 export async function loadOptions() {
   const savedData = await browser.storage.local.get({
     options: getDefaultValue(),
   });
   /**
-   * @type {OptionsV1 | OptionsV2 | OptionsV3}
+   * @type {OptionsV1 | OptionsV2 | OptionsV3 | OptionsV4}
    */
   const options = savedData.options;
 
@@ -136,8 +112,8 @@ export async function loadOptions() {
 
 /**
  * Migrate options to the latest version.
- * @param {OptionsV1 | OptionsV2 | OptionsV3} options
- * @returns {OptionsV3}
+ * @param {OptionsV1 | OptionsV2 | OptionsV3 | OptionsV4} options
+ * @returns {OptionsV4}
  */
 function migrateOptions(options) {
   while (true) {
@@ -146,6 +122,8 @@ function migrateOptions(options) {
     } else if (options.version === 2) {
       options = migrateToV3(options);
     } else if (options.version === 3) {
+      options = migrateToV4(options);
+    } else if (options.version === 4) {
       return options;
     } else {
       throw new Error("incompatible version");
@@ -205,8 +183,35 @@ function migrateToV3(options) {
 }
 
 /**
+ * Migrate options from v3 to v4, dropping client credentials.
+ * @param {OptionsV3} options
+ * @returns {OptionsV4} Migrated options
+ */
+function migrateToV4(options) {
+  /**
+   * @type {OptionsV4}
+   */
+  const migrated = {
+    version: 4,
+    clients: {
+      transmission: {
+        enabled: options.clients?.transmission?.enabled ?? false,
+        url: options.clients?.transmission?.url ?? "",
+      },
+      qbittorrent: {
+        enabled: options.clients?.qbittorrent?.enabled ?? false,
+        url: options.clients?.qbittorrent?.url ?? "",
+      },
+    },
+    "add-paused": options["add-paused"] ?? false,
+    "upload-file": options["upload-file"] ?? false,
+  };
+  return migrated;
+}
+
+/**
  * Save options to storage.
- * @param {OptionsV3} options Options object
+ * @param {OptionsV4} options Options object
  */
 async function saveOptions(options) {
   await browser.storage.local.set({

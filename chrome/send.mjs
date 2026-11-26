@@ -21,8 +21,6 @@ export async function sendTorrent(torrentUrl) {
   if (options.clients.transmission.enabled) {
     const transmissionOptions = {
       url: options.clients.transmission.url,
-      username: options.clients.transmission.username,
-      password: options.clients.transmission.password,
       addPaused: options["add-paused"],
       torrentUrl,
       torrentData, // Pass ArrayBuffer data if available
@@ -37,8 +35,6 @@ export async function sendTorrent(torrentUrl) {
   if (options.clients.qbittorrent.enabled) {
     const qbittorrentOptions = {
       url: options.clients.qbittorrent.url,
-      username: options.clients.qbittorrent.username,
-      password: options.clients.qbittorrent.password,
       addPaused: options["add-paused"],
       torrentUrl,
       torrentData, // Pass ArrayBuffer data if available

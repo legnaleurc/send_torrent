@@ -12,17 +12,12 @@ let gCurrentCsrfToken = null;
  * @returns {Promise<Object>} response from the Transmission server
  */
 export async function sendToTransmission(options) {
-  const { torrentUrl, torrentData, username, password, addPaused, url } =
-    options;
+  const { torrentUrl, torrentData, addPaused, url } = options;
 
   const torrentArg = await getTorrentArg(torrentUrl, torrentData);
 
   const headers = new Headers();
   headers.append("Content-Type", "application/json");
-  if (username && password) {
-    const authToken = btoa(`${username}:${password}`);
-    headers.append("Authorization", `Basic ${authToken}`);
-  }
   if (gCurrentCsrfToken) {
     headers.append(kCsrfTokenKey, gCurrentCsrfToken);
   }
@@ -40,7 +35,6 @@ export async function sendToTransmission(options) {
     headers,
     body: JSON.stringify(args),
     mode: "cors",
-    credentials: "include",
   });
 
   let response = await fetch(request);

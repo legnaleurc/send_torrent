@@ -4,10 +4,6 @@
 export interface QBittorrentOptions {
   /** The URL of the client server */
   url: string;
-  /** The username for the client server */
-  username: string;
-  /** The password for the client server */
-  password: string;
   /** Whether to add torrents in a paused state */
   addPaused: boolean;
   /** The URL of the torrent file */
