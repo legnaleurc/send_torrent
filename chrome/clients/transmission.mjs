@@ -72,11 +72,8 @@ async function getTorrentArg(torrentURL, torrentData) {
       filename: torrentURL,
     };
   }
-  // Encode ArrayBuffer to base64 for Transmission
-  const uint8Array = new Uint8Array(torrentData);
-  const string = String.fromCharCode(...uint8Array);
-  const base64 = btoa(string);
   return {
-    metainfo: base64,
+    // Uint8Array.prototype.toBase64 requires Firefox 133+.
+    metainfo: new Uint8Array(torrentData).toBase64(),
   };
 }
