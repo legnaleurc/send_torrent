@@ -1,6 +1,6 @@
 {
   "name": "send_torrent",
-  "version": "1.2.0",
+  "private": true,
   "description": "WebExtension for Firefox.",
   "repository": {
     "type": "git",
